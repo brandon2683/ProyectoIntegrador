@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ProyectoIntegrador.ViewModels"
+             xmlns:models="clr-namespace:ProyectoIntegrador.Models"
+             x:Class="ProyectoIntegrador.Views.PersonasPage"
+             Title="Registro de Personas">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- FORMULARIO -->
+            <Entry Placeholder="Nombre" Text="{Binding Nombre}" />
+            <Entry Placeholder="Apellido" Text="{Binding Apellido}" />
+            <Entry Placeholder="Correo" Keyboard="Email" Text="{Binding Correo}" />
+            <Entry Placeholder="Edad" Keyboard="Numeric" Text="{Binding Edad}" />
+
+            <!-- Foto -->
+            <Border Stroke="Gray" StrokeThickness="1" HeightRequest="220"
+                    HorizontalOptions="Center" WidthRequest="220">
+                <Grid>
+                    <Label Text="Sin fotografía" HorizontalOptions="Center" 
+                           VerticalOptions="Center" TextColor="Gray">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding FotoPreview}" Value="{x:Null}">
+                                <Setter Property="IsVisible" Value="True" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Image Source="{Binding FotoPreview}" Aspect="AspectFill" />
+                </Grid>
+            </Border>
+
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button Text="📷 Tomar foto" Command="{Binding TomarFotoCommand}" />
+                <Button Text="🖼 Galería" Command="{Binding ElegirFotoCommand}" />
+            </HorizontalStackLayout>
+
+            <!-- Ubicación -->
+            <Label Text="{Binding UbicacionTexto}" HorizontalOptions="Center" 
+                   FontAttributes="Italic" TextColor="DarkSlateGray" />
+            <Button Text="📍 Obtener ubicación" Command="{Binding ObtenerUbicacionCommand}" />
+
+            <Button Text="💾 Guardar" Command="{Binding GuardarCommand}" 
+                    BackgroundColor="#2E86C1" TextColor="White"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <BoxView HeightRequest="2" Color="LightGray" Margin="0,10" />
+
+            <!-- LISTADO -->
+            <Label Text="Personas registradas" FontAttributes="Bold" FontSize="18" />
+
+            <CollectionView ItemsSource="{Binding Personas}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Persona">
+                        <Border Stroke="LightGray" StrokeThickness="1" Padding="8" Margin="0,4">
+                            <Grid ColumnDefinitions="80,*" ColumnSpacing="10">
+                                <Image Grid.Column="0" WidthRequest="70" HeightRequest="70"
+                                       Aspect="AspectFill">
+                                    <Image.Source>
+                                        <Binding Path="FotografiaBase64" Converter="{StaticResource Base64ToImageConverter}" />
+                                    </Image.Source>
+                                </Image>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="{Binding Nombre, StringFormat='{0} '}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Correo}" FontSize="12" TextColor="Gray" />
+                                    <Label FontSize="11" TextColor="DarkSlateGray">
+                                        <Label.Text>
+                                            <MultiBinding StringFormat="Lat: {0:F4} | Lon: {1:F4}">
+                                                <Binding Path="Latitud" />
+                                                <Binding Path="Longitud" />
+                                            </MultiBinding>
+                                        </Label.Text>
+                                    </Label>
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Button Text="🗺 Ver mapa" FontSize="11" Padding="6,2"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonasViewModel}}, Path=AbrirMapaCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="🗑" FontSize="11" Padding="6,2" BackgroundColor="#E74C3C" TextColor="White"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PersonasViewModel}}, Path=EliminarCommand}"
+                                                CommandParameter="{Binding .}" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
